@@ -25,7 +25,7 @@ This site hosts short original summaries and FAQs. The full articles are the can
 
 - [Yama: Try a Bigger Encoder Before a New Architecture](https://latentailabs.github.io/yama-bigger-encoder/): Building Yama, a 586M zero-shot classifier for 11 Indian languages and Hinglish, and why the encoder swap beat every clever idea.
 - [Chitragupta: Open-Source PII Redaction for India](https://latentailabs.github.io/chitragupta-pii/): Chitragupta, an Apache-2.0 model that finds and masks Aadhaar, PAN, UPI and other personal data in 13 languages, paired with Yama.
-- [Nandi: Open-Source Complaint Routing for Indian Languages](https://latentailabs.github.io/nandi-grievance-routing/): Nandi, an Apache-2.0 model that routes complaints in 13 Indian languages to one of 53 regulator-based categories, and what real posts revealed.
+- [Nandi: Open-Source Complaint Routing for Indian Languages](https://latentailabs.github.io/nandi-grievance-routing/): Nandi, an Apache-2.0 model that routes complaints in Hindi, Hinglish, 10 other Indian languages and English to one of 53 regulator-based categories, and what real posts revealed.
 - [Bhasha: Word-Level Language ID for Code-Mixed Indian Text](https://latentailabs.github.io/bhasha-language-id/): Bhasha, an Apache-2.0 model that labels the language of every word in Hinglish, Tanglish and Kanglish, and why human labels exposed its Tamil gap.
 - [Tanglish Language ID: How Bhasha v2 Fixed Tamil](https://latentailabs.github.io/bhasha-v2-tamil/): Real YouTube comments, labelled by an open-weights LLM after a rule labeller failed, took Bhasha's Tamil score from 0.72 to 0.94, plus a test-set leak.
 
