@@ -207,6 +207,24 @@
    "position": 16,
    "url": "https://latentailabs.github.io/llm-api-call/",
    "name": "What Happens in an LLM API Call? Measured on an A100"
+  },
+  {
+   "@type": "ListItem",
+   "position": 17,
+   "url": "https://latentailabs.github.io/llm-tool-calling/",
+   "name": "How LLM Tool Calling Works, Measured on an A100"
+  },
+  {
+   "@type": "ListItem",
+   "position": 18,
+   "url": "https://latentailabs.github.io/ai-agent-memory/",
+   "name": "How AI Agent Memory Works, Measured on Qwen3-8B"
+  },
+  {
+   "@type": "ListItem",
+   "position": 19,
+   "url": "https://latentailabs.github.io/sankalpa-hinglish-intent/",
+   "name": "Sankalpa: Hinglish Intent Model That Reads Roman Hindi"
   }
  ]
 }
@@ -236,7 +254,7 @@
 <a class="btn primary" href="/how-chatgpt-works/"><span>Start with Ep 1</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
 <a class="btn ghost" href="https://www.youtube.com/@LatentAILabs"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg><span>Watch on YouTube</span></a>
 </div>
-<ul class="chips readout" aria-label="Key measurements"><li><span class="v">11</span><span class="l">episodes</span></li><li><span class="v">A100</span><span class="l">and RTX PRO 6000 Blackwell</span></li><li><span class="v">5</span><span class="l">open Indic models</span></li></ul>
+<ul class="chips readout" aria-label="Key measurements"><li><span class="v">13</span><span class="l">episodes</span></li><li><span class="v">A100</span><span class="l">and RTX PRO 6000 Blackwell</span></li><li><span class="v">6</span><span class="l">open Indic models</span></li></ul>
 </div>
 </section>
 <section class="section" id="series" aria-labelledby="series-how-ai-works">
@@ -363,7 +381,7 @@
 <section class="section" aria-labelledby="series-ai-agents">
 <div class="container">
 <div class="sec-head">
-<p class="eyebrow">New series · 1 episode</p>
+<p class="eyebrow">New series · 3 episodes</p>
 <h2 id="series-ai-agents">How AI Agents Actually Work</h2>
 <p>A new series that builds an AI agent from the bottom up, starting with the single LLM API call that every agent loop repeats. Each part is measured on a real GPU and comes with a video, a full article and the code.</p>
 </div>
@@ -379,6 +397,28 @@
 </div>
 </a>
 </li>
+<li class="card">
+<a href="/llm-tool-calling/">
+<div class="thumb"><img src="https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="ep mono">AGENTS 02</span></div>
+<div class="body">
+<h3 class="card-title">How LLM Tool Calling Works, Measured on an A100</h3>
+<p class="hook">Qwen3-8B on an A100 never runs your code. It writes a short JSON call and stops. Where that choice forms, what parallel calls save and why 50 tools break.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">23 tokens</span><span class="l">the whole tool call, then the model stops</span></li><li><span class="v">Layer 33 to 35</span><span class="l">where the tool-call token jumps to 100%</span></li><li><span class="v">8,624</span><span class="l">prompt tokens with 50 tool schemas</span></li></ul>
+<p class="rt mono">15 min full read →</p>
+</div>
+</a>
+</li>
+<li class="card">
+<a href="/ai-agent-memory/">
+<div class="thumb"><img src="https://i.ytimg.com/vi/XfnBZDAnqFA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="ep mono">AGENTS 04</span></div>
+<div class="body">
+<h3 class="card-title">How AI Agent Memory Works, Measured on Qwen3-8B</h3>
+<p class="hook">Trimming old turns broke the KV cache and lost key facts, a prose summary dropped a do-not-restart rule, and vector search picked outdated notes.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">0/8 vs 7/8</span><span class="l">solved: last 3 turns vs full history</span></li><li><span class="v">4.25x</span><span class="l">more prefill tokens after dropping the oldest turn</span></li><li><span class="v">0/8 vs 4/8</span><span class="l">prose summary vs 4-field schema</span></li></ul>
+<p class="rt mono">16 min full read →</p>
+</div>
+</a>
+</li>
 </ol>
 </div>
 </section>
@@ -387,7 +427,7 @@
 <div class="sec-head">
 <p class="eyebrow">Open models · Hugging Face</p>
 <h2 id="series-indic-models">Open models for Indian languages</h2>
-<p>Four Apache-2.0 models for Indian-language text, released on Hugging Face: Yama, a zero-shot classifier; Chitragupta, a personal-data detector and redactor; Nandi, a complaint router; and Bhasha, a word-level language identifier.</p>
+<p>Five Apache-2.0 models for Indian-language text, released on Hugging Face: Yama, a zero-shot classifier; Chitragupta, a personal-data detector and redactor; Nandi, a complaint router; Bhasha, a word-level language identifier; and Sankalpa, a Hinglish intent and slot model.</p>
 </div>
 <ul class="grid two">
 <li class="card model">
@@ -433,6 +473,15 @@
 <p class="hook">Real YouTube comments, labelled by an open-weights LLM after a rule labeller failed, took Bhasha&#x27;s Tamil score from 0.72 to 0.94, plus a test-set leak.</p>
 <ul class="chips" aria-label="Key measurements"><li><span class="v">0.72 → 0.94</span><span class="l">CoLI Tamil F1</span></li><li><span class="v">36.4% → 0.8%</span><span class="l">Tamil words called Telugu</span></li><li><span class="v">51,071</span><span class="l">real comments added</span></li></ul>
 <div class="btns"><a class="btn small" href="/bhasha-v2-tamil/">Summary</a><a class="btn small ghost" href="https://huggingface.co/LatentAILabs/bhasha-lid-indic-v2"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Hugging Face</span></a><a class="btn small ghost" href="https://pub.towardsai.net/my-model-thought-tamil-was-telugu-part-2-how-51-000-youtube-comments-fixed-it-85793804d632"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Full article</span></a></div>
+</div>
+</li>
+<li class="card model">
+<div class="body">
+<p class="eyebrow">MODEL 06 · Apache-2.0</p>
+<h3 class="card-title"><a href="/sankalpa-hinglish-intent/">Sankalpa: Hinglish Intent Model That Reads Roman Hindi</a></h3>
+<p class="hook">A transliterate-first pipeline, a prompted 26B LLM and two direct models on the same Hinglish test. Reading Roman Hindi directly won, and Tamil did not follow.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">0.858 vs 0.776</span><span class="l">intent accuracy, direct vs transliterate first</span></li><li><span class="v">0.713</span><span class="l">slot F1 on romanised Hindi</span></li><li><span class="v">0.952</span><span class="l">on human-written Hinglish-TOP</span></li></ul>
+<div class="btns"><a class="btn small" href="/sankalpa-hinglish-intent/">Summary</a><a class="btn small ghost" href="https://huggingface.co/LatentAILabs/sankalpa-intent-hinglish"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Hugging Face</span></a><a class="btn small ghost" href="https://pub.towardsai.net/stop-transliterating-hinglish-a-560m-model-that-reads-roman-hindi-directly-f55894413ca1"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Full article</span></a></div>
 </div>
 </li>
 </ul>

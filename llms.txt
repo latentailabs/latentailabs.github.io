@@ -20,6 +20,8 @@ This site hosts short original summaries and FAQs. The full articles are the can
 ## How AI Agents Actually Work (summaries on this site)
 
 - [What Happens in an LLM API Call? Measured on an A100](https://latentailabs.github.io/llm-api-call/): Qwen3-8B on an A100, one request at a time: why the model forgets, what a reused prefix saves, why the template matters and why output tokens are slow.
+- [How LLM Tool Calling Works, Measured on an A100](https://latentailabs.github.io/llm-tool-calling/): Qwen3-8B on an A100 never runs your code. It writes a short JSON call and stops. Where that choice forms, what parallel calls save and why 50 tools break.
+- [How AI Agent Memory Works, Measured on Qwen3-8B](https://latentailabs.github.io/ai-agent-memory/): Trimming old turns broke the KV cache and lost key facts, a prose summary dropped a do-not-restart rule, and vector search picked outdated notes.
 
 ## Open models for Indian languages (summaries on this site)
 
@@ -28,6 +30,7 @@ This site hosts short original summaries and FAQs. The full articles are the can
 - [Nandi: Open-Source Complaint Routing for Indian Languages](https://latentailabs.github.io/nandi-grievance-routing/): Nandi, an Apache-2.0 model that routes complaints in Hindi, Hinglish, 10 other Indian languages and English to one of 53 regulator-based categories, and what real posts revealed.
 - [Bhasha: Word-Level Language ID for Code-Mixed Indian Text](https://latentailabs.github.io/bhasha-language-id/): Bhasha, an Apache-2.0 model that labels the language of every word in Hinglish, Tanglish and Kanglish, and why human labels exposed its Tamil gap.
 - [Tanglish Language ID: How Bhasha v2 Fixed Tamil](https://latentailabs.github.io/bhasha-v2-tamil/): Real YouTube comments, labelled by an open-weights LLM after a rule labeller failed, took Bhasha's Tamil score from 0.72 to 0.94, plus a test-set leak.
+- [Sankalpa: Hinglish Intent Model That Reads Roman Hindi](https://latentailabs.github.io/sankalpa-hinglish-intent/): A transliterate-first pipeline, a prompted 26B LLM and two direct models on the same Hinglish test. Reading Roman Hindi directly won, and Tamil did not follow.
 
 ## Full articles (canonical, Medium / Towards AI)
 
@@ -47,6 +50,9 @@ This site hosts short original summaries and FAQs. The full articles are the can
 - [My Model Thought Tamil Was Telugu, Part 2: How 51,000 YouTube Comments Fixed It](https://pub.towardsai.net/my-model-thought-tamil-was-telugu-part-2-how-51-000-youtube-comments-fixed-it-85793804d632): full article, published 2026-11-02.
 - [How Diffusion LLMs Write 64 Words at Once on an A100 GPU](https://pub.towardsai.net/how-diffusion-llms-write-64-words-at-once-on-an-a100-gpu-779d5ca085ad): full article, published 2026-11-04.
 - [What Happens in 1 LLM API Call? Measured on GPU With Qwen3-8B](https://pub.towardsai.net/what-happens-in-1-llm-api-call-measured-on-gpu-with-qwen3-8b-3654ffb0e290): full article, published 2026-11-05.
+- [How LLM Tool Calling Works, Measured on GPU With Qwen3-8B](https://pub.towardsai.net/how-llm-tool-calling-works-measured-on-gpu-with-qwen3-8b-c78357cb8301): full article, published 2026-11-11.
+- [How AI Agent Memory Works: Trimming the Chat Scored 0/8](https://pub.towardsai.net/how-ai-agent-memory-works-trimming-the-chat-scored-0-8-c1e3ef38a038): full article, published 2026-11-25.
+- [Stop Transliterating Hinglish: A 560M Model That Reads Roman Hindi Directly](https://pub.towardsai.net/stop-transliterating-hinglish-a-560m-model-that-reads-roman-hindi-directly-f55894413ca1): full article, published 2026-11-18.
 
 ## Videos
 
@@ -61,6 +67,8 @@ This site hosts short original summaries and FAQs. The full articles are the can
 - [How Mixture-of-Experts Runs 35B AI on 3B of Math](https://www.youtube.com/watch?v=Hf4qJ1a2LUo): companion video for Part 9.
 - [64 Words at Once? How Diffusion LLMs Actually Work](https://www.youtube.com/watch?v=WNfrA_zpDgc): companion video for Part 10.
 - [What Happens in 1 LLM API Call? (494x Speed Gap)](https://www.youtube.com/watch?v=qv8PDE7JpXs): companion video for Part 1.
+- [How 23 JSON Tokens Make Frozen AI Run Code (LLM Tools)](https://www.youtube.com/watch?v=nDv3gEMwVFE): companion video for Part 2.
+- [How AI Agent Memory Works: Trimming the Chat Scored 0/8](https://www.youtube.com/watch?v=XfnBZDAnqFA): companion video for Part 4.
 
 ## About
 

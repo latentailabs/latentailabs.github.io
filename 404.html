@@ -228,6 +228,39 @@
 </div>
 </a>
 </li>
+<li class="card">
+<a href="/llm-tool-calling/">
+<div class="thumb"><img src="https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="ep mono">AGENTS 02</span></div>
+<div class="body">
+<h3 class="card-title">How LLM Tool Calling Works, Measured on an A100</h3>
+<p class="hook">Qwen3-8B on an A100 never runs your code. It writes a short JSON call and stops. Where that choice forms, what parallel calls save and why 50 tools break.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">23 tokens</span><span class="l">the whole tool call, then the model stops</span></li><li><span class="v">Layer 33 to 35</span><span class="l">where the tool-call token jumps to 100%</span></li><li><span class="v">8,624</span><span class="l">prompt tokens with 50 tool schemas</span></li></ul>
+<p class="rt mono">15 min full read →</p>
+</div>
+</a>
+</li>
+<li class="card">
+<a href="/ai-agent-memory/">
+<div class="thumb"><img src="https://i.ytimg.com/vi/XfnBZDAnqFA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="ep mono">AGENTS 04</span></div>
+<div class="body">
+<h3 class="card-title">How AI Agent Memory Works, Measured on Qwen3-8B</h3>
+<p class="hook">Trimming old turns broke the KV cache and lost key facts, a prose summary dropped a do-not-restart rule, and vector search picked outdated notes.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">0/8 vs 7/8</span><span class="l">solved: last 3 turns vs full history</span></li><li><span class="v">4.25x</span><span class="l">more prefill tokens after dropping the oldest turn</span></li><li><span class="v">0/8 vs 4/8</span><span class="l">prose summary vs 4-field schema</span></li></ul>
+<p class="rt mono">16 min full read →</p>
+</div>
+</a>
+</li>
+<li class="card">
+<a href="/sankalpa-hinglish-intent/">
+<div class="thumb"><span class="ep mono">MODEL 06</span></div>
+<div class="body">
+<h3 class="card-title">Sankalpa: Hinglish Intent Model That Reads Roman Hindi</h3>
+<p class="hook">A transliterate-first pipeline, a prompted 26B LLM and two direct models on the same Hinglish test. Reading Roman Hindi directly won, and Tamil did not follow.</p>
+<ul class="chips" aria-label="Key measurements"><li><span class="v">0.858 vs 0.776</span><span class="l">intent accuracy, direct vs transliterate first</span></li><li><span class="v">0.713</span><span class="l">slot F1 on romanised Hindi</span></li><li><span class="v">0.952</span><span class="l">on human-written Hinglish-TOP</span></li></ul>
+<p class="rt mono">10 min full read →</p>
+</div>
+</a>
+</li>
 </ol></div></section>
 </main>
 <footer class="site-footer">

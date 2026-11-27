@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="z2GgSNcEbJMxnxbXFNmq_I1h15v5GLVRt9AGPBNkRJo">
+<meta name="msvalidate.01" content="A07B0FDD1116A7D50360329D6832D23B">
+<title>How LLM Tool Calling Works, Measured on an A100</title>
+<meta name="description" content="How an LLM calls a tool, measured on Qwen3-8B on an A100: the 23-token call, the layer that decides, parallel calls, 50 tools out of memory, argument masks.">
+<meta name="author" content="Arun Prabhakaran">
+<link rel="canonical" href="https://latentailabs.github.io/llm-tool-calling/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="Latent AI Labs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How LLM Tool Calling Works, Measured on an A100">
+<meta property="og:description" content="How an LLM calls a tool, measured on Qwen3-8B on an A100: the 23-token call, the layer that decides, parallel calls, 50 tools out of memory, argument masks.">
+<meta property="og:url" content="https://latentailabs.github.io/llm-tool-calling/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg">
+<meta property="og:image:alt" content="How LLM Tool Calling Works, Measured on an A100">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How LLM Tool Calling Works, Measured on an A100">
+<meta name="twitter:description" content="How an LLM calls a tool, measured on Qwen3-8B on an A100: the 23-token call, the layer that decides, parallel calls, 50 tools out of memory, argument masks.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta property="article:author" content="https://latentailabs.github.io/about/">
+<meta property="article:published_time" content="2026-11-27">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "@id": "https://latentailabs.github.io/llm-tool-calling/#article",
+ "headline": "How LLM Tool Calling Works, Measured on an A100",
+ "alternativeHeadline": "How LLM Tool Calling Works, Measured on GPU With Qwen3-8B",
+ "description": "How an LLM calls a tool, measured on Qwen3-8B on an A100: the 23-token call, the layer that decides, parallel calls, 50 tools out of memory, argument masks.",
+ "abstract": "Qwen3-8B on an A100 never touches the database. Given a tool schema, a 36-token question became a 222-token prompt, and the model wrote a 23-token call that opens with token 151657 and then stopped while Python ran the lookup. The choice formed late, between Layers 33 and 35. Parallel calls cut prefill tokens 2.70x, 50 tool schemas ran eager attention out of memory, and a -inf mask took valid arguments from 0 of 20 to 20 of 20.",
+ "url": "https://latentailabs.github.io/llm-tool-calling/",
+ "mainEntityOfPage": "https://latentailabs.github.io/llm-tool-calling/",
+ "inLanguage": "en",
+ "datePublished": "2026-11-27",
+ "dateModified": "2026-11-27",
+ "author": {
+  "@type": "Person",
+  "@id": "https://latentailabs.github.io/about/#person",
+  "name": "Arun Prabhakaran",
+  "url": "https://latentailabs.github.io/about/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "@id": "https://latentailabs.github.io/#organization",
+  "name": "Latent AI Labs",
+  "url": "https://latentailabs.github.io/"
+ },
+ "keywords": "LLM tool calling, function calling, parallel tool calls, logit lens, constrained decoding, MCP tool catalog, Qwen3-8B, AI agents",
+ "isPartOf": {
+  "@type": "CreativeWorkSeries",
+  "name": "How AI Agents Actually Work",
+  "url": "https://latentailabs.github.io/#series-ai-agents"
+ },
+ "isBasedOn": {
+  "@type": "Article",
+  "headline": "How LLM Tool Calling Works, Measured on GPU With Qwen3-8B",
+  "url": "https://pub.towardsai.net/how-llm-tool-calling-works-measured-on-gpu-with-qwen3-8b-c78357cb8301",
+  "datePublished": "2026-11-11",
+  "author": {
+   "@type": "Person",
+   "@id": "https://latentailabs.github.io/about/#person",
+   "name": "Arun Prabhakaran",
+   "url": "https://latentailabs.github.io/about/"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "Towards AI"
+  }
+ },
+ "citation": "https://pub.towardsai.net/how-llm-tool-calling-works-measured-on-gpu-with-qwen3-8b-c78357cb8301",
+ "image": "https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg",
+ "video": {
+  "@id": "https://latentailabs.github.io/llm-tool-calling/#video"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "@id": "https://latentailabs.github.io/llm-tool-calling/#faq",
+ "url": "https://latentailabs.github.io/llm-tool-calling/",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Does an LLM run the tool itself?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The weights of Qwen3-8B are 15.26 GB of fixed numbers with no network access and no interpreter. When it decides a tool is needed, it writes a short JSON call, 23 tokens in this test, and stops at the end-of-turn token. Your program runs the function and sends the result back in a second request, wrapped in tool_response tags, so the model can write the answer."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How does the model decide between calling a tool and answering directly?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It is settled by the first token it generates. Questions about documentation began with ordinary words and were answered from memory, 6 of 6. Questions about the live system began with the tool-call token, 6 of 6. A layer-by-layer readout keeps that token near zero until Layer 32, then shows 97.07% at Layer 34 and 100% at the final layer, after middle layers attended more to the schema."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What does parallel tool calling save?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Round trips and prompt tokens. To check 4 services, a loop that ran one tool per turn needed 5 calls and 2,135 prefill tokens. Accepting all four calls from the first turn and running them together needed 2 calls and 791 prefill tokens, 2.70x fewer. Time fell from 16.04 s to 11.76 s, but the article notes that most of that gap came from how the harness handled Call 1."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Why do too many tools hurt an agent?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The model keeps nothing between requests, so every schema is turned into tokens and read again on each turn. One tool cost 213 tokens. Fifty tools cost 8,624 tokens and 1.18 GiB of KV cache per request, and with eager attention the 40 GB A100 ran out of memory, while SDPA finished in 792.24 ms. The article suggests 10 to 15 specific, typed tools per turn."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do you stop a model from inventing tool arguments?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Constrain the sampling. When the schema listed no allowed values, the user's word 'authentication' had 99.98% probability at the argument step, and 0 of 20 calls used the valid name auth-api. A logits processor that sets every token outside the allowed strings to -inf gave 20 of 20 valid calls. For runtime errors, returning the valid names inside the error lifted recovery from 0 of 8 to 7 of 8."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://latentailabs.github.io/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "How AI Agents Actually Work",
+   "item": "https://latentailabs.github.io/#series-ai-agents"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Agents Ep 2",
+   "item": "https://latentailabs.github.io/llm-tool-calling/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "@id": "https://latentailabs.github.io/llm-tool-calling/#video",
+ "name": "How 23 JSON Tokens Make Frozen AI Run Code (LLM Tools)",
+ "description": "How an LLM calls a tool, measured on Qwen3-8B on an A100: the 23-token call, the layer that decides, parallel calls, 50 tools out of memory, argument masks.",
+ "thumbnailUrl": [
+  "https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg"
+ ],
+ "embedUrl": "https://www.youtube-nocookie.com/embed/nDv3gEMwVFE",
+ "contentUrl": "https://www.youtube.com/watch?v=nDv3gEMwVFE",
+ "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE",
+ "author": {
+  "@type": "Person",
+  "@id": "https://latentailabs.github.io/about/#person",
+  "name": "Arun Prabhakaran",
+  "url": "https://latentailabs.github.io/about/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "@id": "https://latentailabs.github.io/#organization",
+  "name": "Latent AI Labs",
+  "url": "https://latentailabs.github.io/"
+ },
+ "uploadDate": "2026-11-09T08:48:34-08:00",
+ "duration": "PT14M42S",
+ "hasPart": [
+  {
+   "@type": "Clip",
+   "name": "How LLM Tool Calling Works",
+   "startOffset": 0,
+   "endOffset": 31,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=0s"
+  },
+  {
+   "@type": "Clip",
+   "name": "Schema Injection & The 2-Call Handshake",
+   "startOffset": 31,
+   "endOffset": 248,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=31s"
+  },
+  {
+   "@type": "Clip",
+   "name": "Inside Token 151657: 36-Layer Logit Lens",
+   "startOffset": 248,
+   "endOffset": 383,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=248s"
+  },
+  {
+   "@type": "Clip",
+   "name": "Sequential (5 Calls) vs Parallel (2 Calls)",
+   "startOffset": 383,
+   "endOffset": 486,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=383s"
+  },
+  {
+   "@type": "Clip",
+   "name": "The 50-Tool Context Bloat Cliff & Eager OOM",
+   "startOffset": 486,
+   "endOffset": 626,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=486s"
+  },
+  {
+   "@type": "Clip",
+   "name": "Constrained Decoding (-inf FSM Mask) & Recovery",
+   "startOffset": 626,
+   "endOffset": 782,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=626s"
+  },
+  {
+   "@type": "Clip",
+   "name": "5 Production Rules for Tool-Calling Agents",
+   "startOffset": 782,
+   "endOffset": 882,
+   "url": "https://www.youtube.com/watch?v=nDv3gEMwVFE&t=782s"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="bar">
+<a class="brand" href="/" aria-label="Latent AI Labs home"><svg class="mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="6.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="6.75" y="6.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.4"/><rect x="6.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="12.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.25"/><rect x="6.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.4"/><rect x="12.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="18.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/></svg><span>Latent AI Labs</span></a>
+<nav class="nav" aria-label="Main">
+<a href="/#series">Series</a>
+<a href="/about/">About</a>
+<a href="https://www.youtube.com/@LatentAILabs" rel="me">YouTube</a>
+<a href="https://medium.com/@arunp0" rel="me">Medium</a>
+</nav>
+<button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button>
+</div>
+</header>
+<main id="main">
+<div class="container article-wrap">
+<nav class="crumbs mono" aria-label="Breadcrumb"><ol>
+<li><a href="/">Home</a></li>
+<li><a href="/#series-ai-agents">How AI Agents Actually Work</a></li>
+<li aria-current="page">Agents Ep 2</li>
+</ol></nav>
+<article class="prose">
+<header class="art-head">
+<p class="eyebrow">AGENTS 02 · How AI Agents Actually Work</p>
+<h1>How LLM Tool Calling Works, Measured on GPU With Qwen3-8B</h1>
+<p class="dek">Qwen3-8B on an A100 never runs your code. It writes a short JSON call and stops. Where that choice forms, what parallel calls save and why 50 tools break.</p>
+<p class="meta mono">By <a href="/about/">Arun Prabhakaran</a> · Originally published 11 Nov 2026 in Towards AI · 15 min full read</p>
+</header>
+<section class="tldr" aria-labelledby="tldr-h">
+<h2 id="tldr-h" class="eyebrow">TL;DR</h2>
+<p>Qwen3-8B on an A100 never touches the database. Given a tool schema, a 36-token question became a 222-token prompt, and the model wrote a 23-token call that opens with token 151657 and then stopped while Python ran the lookup. The choice formed late, between Layers 33 and 35. Parallel calls cut prefill tokens 2.70x, 50 tool schemas ran eager attention out of memory, and a -inf mask took valid arguments from 0 of 20 to 20 of 20.</p>
+</section>
+<ul class="chips readout" aria-label="Key measurements"><li><span class="v">23 tokens</span><span class="l">the whole tool call, then the model stops</span></li><li><span class="v">Layer 33 to 35</span><span class="l">where the tool-call token jumps to 100%</span></li><li><span class="v">8,624</span><span class="l">prompt tokens with 50 tool schemas</span></li><li><span class="v">0 → 20 of 20</span><span class="l">valid arguments with a -inf mask</span></li><li><span class="v">0 → 7 of 8</span><span class="l">recoveries when the error lists valid names</span></li></ul>
+<figure class="video">
+<a class="yt" href="https://www.youtube.com/watch?v=nDv3gEMwVFE" data-yt="nDv3gEMwVFE" data-title="How 23 JSON Tokens Make Frozen AI Run Code (LLM Tools)" aria-label="Play video: How 23 JSON Tokens Make Frozen AI Run Code (LLM Tools)">
+<img src="https://i.ytimg.com/vi/nDv3gEMwVFE/hqdefault.jpg" alt="" width="480" height="360" fetchpriority="high" decoding="async">
+<span class="play" aria-hidden="true"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="7 4 20 12 7 20 7 4"/></svg></span>
+</a>
+<figcaption>Companion video · <a href="https://www.youtube.com/watch?v=nDv3gEMwVFE">How 23 JSON Tokens Make Frozen AI Run Code (LLM Tools)</a></figcaption>
+</figure>
+<section class="chapters" aria-labelledby="ch-h"><h2 id="ch-h">Video chapters</h2><ol><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=0s"><span class="mono">0:00</span>How LLM Tool Calling Works</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=31s"><span class="mono">0:31</span>Schema Injection &amp; The 2-Call Handshake</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=248s"><span class="mono">4:08</span>Inside Token 151657: 36-Layer Logit Lens</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=383s"><span class="mono">6:23</span>Sequential (5 Calls) vs Parallel (2 Calls)</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=486s"><span class="mono">8:06</span>The 50-Tool Context Bloat Cliff &amp; Eager OOM</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=626s"><span class="mono">10:26</span>Constrained Decoding (-inf FSM Mask) &amp; Recovery</a></li><li><a href="https://www.youtube.com/watch?v=nDv3gEMwVFE&amp;t=782s"><span class="mono">13:02</span>5 Production Rules for Tool-Calling Agents</a></li></ol></section>
+<section aria-labelledby="sum">
+<h2 id="sum">Summary</h2>
+<p>Part 2 of the agents series asks how a model made only of frozen numbers can run code. It cannot. Qwen3-8B in bfloat16 on a 40 GB NVIDIA A100 was given a Python stub for a Postgres lookup. The chat template wrote the function&#x27;s JSON Schema into the system block, so a 36-token question grew to 222 tokens. The model then produced 23 tokens, opening with the tool-call token (ID 151657), and generation halted at im_end. Application code parsed the JSON, ran the stub in 0.005 ms and sent a second, 308-token request holding the result. Across a scripted 5-tool chain, reusing the shared prefix cut prefill work from 3,867 tokens to 845.</p>
+<p>A logit lens shows where the decision forms. On a live-production question the tool-call token stayed at or below 0.08% through Layer 32, ranked 119th, then rose to 8.05% at Layer 33, 97.07% at Layer 34 and 100% at Layer 35. Between Layers 21 and 29 the last position looked at the schema roughly 2x to 8x more than on a documentation question. The model picked the right mode on 6 of 6 documentation prompts and 6 of 6 live ones.</p>
+<p>Scale brings costs. Checking 4 services at once took 2 calls and 791 prefill tokens instead of 5 calls and 2,135. Every schema is read again on every turn: 50 tools meant 8,624 tokens and 1.18 GiB of KV cache per request, and eager attention ran out of memory while SDPA finished in 792.24 ms. A mask over the valid argument strings fixed an invented service name in 20 of 20 calls, and an error message that lists valid names lifted recovery from 0 of 8 to 7 of 8.</p>
+<p class="note">This page is a short summary written for this site. Every figure, table, code sample and reference is in the <a href="https://pub.towardsai.net/how-llm-tool-calling-works-measured-on-gpu-with-qwen3-8b-c78357cb8301">original article on Towards AI</a>.</p>
+</section>
+<section class="faq" aria-labelledby="faq-h">
+<h2 id="faq-h">Questions this article answers</h2>
+<details open><summary><span>Does an LLM run the tool itself?</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>No. The weights of Qwen3-8B are 15.26 GB of fixed numbers with no network access and no interpreter. When it decides a tool is needed, it writes a short JSON call, 23 tokens in this test, and stops at the end-of-turn token. Your program runs the function and sends the result back in a second request, wrapped in tool_response tags, so the model can write the answer.</p></details>
+<details><summary><span>How does the model decide between calling a tool and answering directly?</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>It is settled by the first token it generates. Questions about documentation began with ordinary words and were answered from memory, 6 of 6. Questions about the live system began with the tool-call token, 6 of 6. A layer-by-layer readout keeps that token near zero until Layer 32, then shows 97.07% at Layer 34 and 100% at the final layer, after middle layers attended more to the schema.</p></details>
+<details><summary><span>What does parallel tool calling save?</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Round trips and prompt tokens. To check 4 services, a loop that ran one tool per turn needed 5 calls and 2,135 prefill tokens. Accepting all four calls from the first turn and running them together needed 2 calls and 791 prefill tokens, 2.70x fewer. Time fell from 16.04 s to 11.76 s, but the article notes that most of that gap came from how the harness handled Call 1.</p></details>
+<details><summary><span>Why do too many tools hurt an agent?</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>The model keeps nothing between requests, so every schema is turned into tokens and read again on each turn. One tool cost 213 tokens. Fifty tools cost 8,624 tokens and 1.18 GiB of KV cache per request, and with eager attention the 40 GB A100 ran out of memory, while SDPA finished in 792.24 ms. The article suggests 10 to 15 specific, typed tools per turn.</p></details>
+<details><summary><span>How do you stop a model from inventing tool arguments?</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><p>Constrain the sampling. When the schema listed no allowed values, the user&#x27;s word &#x27;authentication&#x27; had 99.98% probability at the argument step, and 0 of 20 calls used the valid name auth-api. A logits processor that sets every token outside the allowed strings to -inf gave 20 of 20 valid calls. For runtime errors, returning the valid names inside the error lifted recovery from 0 of 8 to 7 of 8.</p></details>
+</section>
+<aside class="cta-card" aria-label="Read the original article">
+<p class="eyebrow">The full story</p>
+<p class="cta-title">How LLM Tool Calling Works, Measured on GPU With Qwen3-8B</p>
+<p>The complete walkthrough with all measurements, figures and sources. About 15 minutes.</p>
+<div class="btns"><a class="btn primary" href="https://pub.towardsai.net/how-llm-tool-calling-works-measured-on-gpu-with-qwen3-8b-c78357cb8301"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Read the full story on Medium</span><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><a class="btn ghost" href="https://www.youtube.com/watch?v=nDv3gEMwVFE"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg><span>Watch the video</span></a><a class="btn ghost" href="https://github.com/latentailabs/episodes/tree/main/ep12-tool-calling"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Code and raw results on GitHub</span></a><a class="btn ghost" href="https://huggingface.co/Qwen/Qwen3-8B"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Qwen3-8B on Hugging Face</span></a></div>
+</aside>
+</article>
+<nav class="pager" aria-label="Previous and next">
+<a class="prev" href="/llm-api-call/"><span class="eyebrow">← Previous · AGENTS 01</span>What Happens in an LLM API Call? Measured on an A100</a>
+<a class="next" href="/ai-agent-memory/"><span class="eyebrow">Next · AGENTS 04 →</span>How AI Agent Memory Works, Measured on Qwen3-8B</a>
+</nav>
+<section class="more" aria-labelledby="more-h"><h2 id="more-h" class="eyebrow">More in How AI Agents Actually Work</h2><ul><li><a href="/llm-api-call/"><span class="mono">AGENTS 01</span>What Happens in an LLM API Call? Measured on an A100</a></li><li><a href="/ai-agent-memory/"><span class="mono">AGENTS 04</span>How AI Agent Memory Works, Measured on Qwen3-8B</a></li></ul></section>
+</div>
+</main>
+<footer class="site-footer">
+<div class="container foot">
+<div>
+<a class="brand" href="/"><svg class="mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.75" y="0.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="6.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="6.75" y="6.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.4"/><rect x="6.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="12.75" y="12.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/><rect x="0.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.25"/><rect x="6.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.4"/><rect x="12.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="0.6"/><rect x="18.75" y="18.75" width="4.5" height="4.5" rx="1" fill="currentColor" fill-opacity="1.0"/></svg><span>Latent AI Labs</span></a>
+<p class="disamb">Latent AI Labs is Arun Prabhakaran's independent AI-explainer channel. It is a one-person project and is not affiliated with Latent AI, Inc. or Latent Labs.</p>
+</div>
+<ul class="same" aria-label="Profiles">
+<li><a href="https://medium.com/@arunp0" rel="me">Medium</a></li>
+<li><a href="https://www.youtube.com/@LatentAILabs" rel="me">YouTube</a></li>
+<li><a href="https://huggingface.co/LatentAILabs" rel="me">Hugging Face</a></li>
+<li><a href="https://x.com/LatentAi_Labs" rel="me">X</a></li>
+<li><a href="https://github.com/arunp0" rel="me">GitHub</a></li>
+<li><a href="https://github.com/latentailabs">GitHub (org)</a></li>
+<li><a href="https://www.linkedin.com/in/arunp0/" rel="me">LinkedIn</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/sitemap.xml">Sitemap</a></li>
+</ul>
+<p class="copy mono">© 2026 Arun Prabhakaran · Full articles are published on Medium / Towards AI.</p>
+</div>
+</footer>
+<script>(function(){
+var b=document.querySelector('.theme-toggle');
+if(b){var r0=document.documentElement,c0=r0.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');b.setAttribute('aria-pressed',c0==='dark'?'true':'false');
+b.addEventListener('click',function(){
+var r=document.documentElement,cur=r.getAttribute('data-theme');
+if(!cur){cur=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
+b.setAttribute('aria-pressed',n==='dark'?'true':'false');
+try{localStorage.setItem('theme',n);}catch(e){}});}
+document.querySelectorAll('a.yt[data-yt]').forEach(function(a){
+a.addEventListener('click',function(ev){
+if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.button!==0)return;ev.preventDefault();
+var f=document.createElement('iframe');
+f.src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-yt')+'?autoplay=1&rel=0';
+f.title=a.getAttribute('data-title')||'YouTube video';
+f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+a.replaceWith(f);f.focus();});});
+})();</script>
+</body>
+</html>
